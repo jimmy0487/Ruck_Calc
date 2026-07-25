@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ruck Load Calculator</title>
+<style>
+  :root{
+    --ink:#111111;
+    --paper:#ffffff;
+    --offwhite:#fafaf9;
+    --gray:#6b6b6b;
+    --light-gray:#e2e0dc;
+    --line:#111111;
+    --red:#a6192e;
+    --ok:#2f5233;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family: Helvetica, Arial, "Segoe UI", sans-serif;
+    padding:0 0 60px 0;
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:960px;margin:0 auto;padding:0 20px;}
+
+  .masthead{
+    background:var(--ink);
+    color:var(--paper);
+    padding:22px 20px;
+    margin-bottom:0;
+  }
+  .masthead-inner{
+    max-width:960px;
+    margin:0 auto;
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:8px;
+  }
+  .masthead h1{
+    font-size:24px;
+    letter-spacing:1px;
+    margin:0;
+    font-weight:800;
+    text-transform:uppercase;
+  }
+  .masthead .eyebrow{
+    color:var(--red);
+    font-size:11px;
+    letter-spacing:2.5px;
+    text-transform:uppercase;
+    margin:0 0 5px 0;
+    font-weight:700;
+  }
+  .masthead .tag{
+    color:#c9c9c9;
+    font-size:12px;
+    letter-spacing:0.5px;
+  }
+
+  .grid{
+    display:grid;
+    grid-template-columns: 1fr 1fr;
+    gap:0;
+    margin-top:36px;
+    border-top:1px solid var(--line);
+    border-left:1px solid var(--line);
+  }
+  @media (max-width:720px){
+    .grid{grid-template-columns:1fr;}
+  }
+
+  .panel{
+    background:var(--paper);
+    border-right:1px solid var(--line);
+    border-bottom:1px solid var(--line);
+    padding:28px;
+  }
+  .panel h2{
+    font-size:12px;
+    letter-spacing:2.5px;
+    text-transform:uppercase;
+    color:var(--ink);
+    margin:0 0 22px 0;
+    padding-bottom:12px;
+    border-bottom:2px solid var(--ink);
+    font-weight:800;
+  }
+
+  .field{margin-bottom:20px;}
+  .field:last-child{margin-bottom:0;}
+  .field-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    margin-bottom:8px;
+  }
+  label{
+    font-size:11px;
+    color:var(--ink);
+    letter-spacing:1.5px;
+    text-transform:uppercase;
+    font-weight:700;
+  }
+  .val-readout{
+    font-family: "Courier New", Consolas, monospace;
+    font-size:13px;
+    color:var(--red);
+    font-weight:700;
+  }
+
+  input[type="number"], select{
+    width:100%;
+    background:var(--offwhite);
+    border:1px solid var(--light-gray);
+    color:var(--ink);
+    padding:11px 12px;
+    border-radius:0;
+    font-size:15px;
+    font-family: Helvetica, Arial, sans-serif;
+  }
+  input[type="number"]:focus, select:focus{
+    outline:none;
+    border-color:var(--ink);
+  }
+  select{appearance:none; cursor:pointer;
+    background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3e%3cpath fill='%23111111' d='M7 10l5 5 5-5z'/%3e%3c/svg%3e");
+    background-repeat:no-repeat;
+    background-position:right 10px center;
+    background-size:18px;
+  }
+
+  input[type="range"]{
+    width:100%;
+    accent-color:var(--ink);
+    background:transparent;
+  }
+
+  .grade-from{
+    margin-top:14px;
+    padding-top:14px;
+    border-top:1px solid var(--light-gray);
+  }
+  .grade-from-head{
+    font-size:10px;
+    letter-spacing:1.5px;
+    text-transform:uppercase;
+    color:var(--gray);
+    margin-bottom:10px;
+  }
+  .grade-from-row{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+  }
+  .mini-label{
+    display:block;
+    font-size:10px;
+    letter-spacing:1px;
+    text-transform:uppercase;
+    color:var(--gray);
+    margin-bottom:5px;
+    font-weight:700;
+  }
+  .grade-from input[type="number"]{
+    font-size:13px;
+    padding:9px 10px;
+  }
+
+  .checkbox-row{
+    display:flex;
+    align-items:flex-start;
+    gap:10px;
+    margin-top:24px;
+    padding-top:18px;
+    border-top:1px solid var(--light-gray);
+  }
+  .checkbox-row input{margin-top:3px;accent-color:var(--ink);}
+  .checkbox-row .note{
+    font-size:12px;
+    color:var(--gray);
+    line-height:1.55;
+  }
+
+  .readout-main{
+    text-align:center;
+    padding:30px 10px 24px 10px;
+    background:var(--ink);
+    color:var(--paper);
+    margin-bottom:20px;
+  }
+  .readout-main .big{
+    font-family: Helvetica, Arial, sans-serif;
+    font-size:58px;
+    font-weight:800;
+    color:var(--paper);
+    letter-spacing:-1px;
+    line-height:1;
+  }
+  .readout-main .unit{
+    color:var(--red);
+    font-size:12px;
+    letter-spacing:2px;
+    margin-top:8px;
+    text-transform:uppercase;
+    font-weight:700;
+  }
+
+  .stat-row{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:1px;
+    margin-bottom:22px;
+    background:var(--line);
+    border:1px solid var(--line);
+  }
+  .stat{
+    background:var(--paper);
+    padding:16px;
+  }
+  .stat .label{
+    font-size:10px;
+    letter-spacing:1.5px;
+    text-transform:uppercase;
+    color:var(--gray);
+    margin-bottom:7px;
+    font-weight:700;
+  }
+  .stat .num{
+    font-family: Helvetica, Arial, sans-serif;
+    font-size:22px;
+    font-weight:800;
+  }
+  .stat .sub{
+    font-size:11px;
+    color:var(--gray);
+    margin-top:3px;
+  }
+
+  .load-meter{margin-top:4px;}
+  .load-meter .lm-head{
+    display:flex;
+    justify-content:space-between;
+    font-size:10px;
+    letter-spacing:1.5px;
+    text-transform:uppercase;
+    color:var(--ink);
+    margin-bottom:9px;
+    font-weight:700;
+  }
+  .lm-track{
+    position:relative;
+    height:8px;
+    background:var(--offwhite);
+    border:1px solid var(--light-gray);
+    overflow:hidden;
+  }
+  .lm-fill{
+    height:100%;
+    background:var(--red);
+    transition:width 0.15s ease;
+  }
+  .lm-marker{
+    position:absolute;
+    top:-3px;
+    bottom:-3px;
+    width:2px;
+    background:var(--ink);
+    opacity:0.6;
+  }
+  .lm-foot{
+    display:flex;
+    justify-content:space-between;
+    font-size:10px;
+    color:var(--gray);
+    margin-top:7px;
+    letter-spacing:0.5px;
+  }
+  .lm-verdict{
+    margin-top:12px;
+    font-size:12px;
+    padding:10px 12px;
+    background:var(--offwhite);
+    border-left:3px solid var(--red);
+    color:var(--ink);
+    line-height:1.5;
+  }
+
+  footer{
+    padding:24px 0 0 0;
+    font-size:11px;
+    color:var(--gray);
+    line-height:1.65;
+  }
+  footer strong{color:var(--ink);}
+</style>
+</head>
+<body>
+
+  <div class="masthead">
+    <div class="masthead-inner">
+      <div>
+        <p class="eyebrow">Load Carriage &middot; Pandolf Equation</p>
+        <h1>Ruck Load Calculator</h1>
+      </div>
+      <div class="tag">Enter your numbers. Read the burn.</div>
+    </div>
+  </div>
+
+<div class="wrap">
+
+  <div class="grid">
+
+    <div class="panel">
+      <h2>Inputs</h2>
+
+      <div class="field">
+        <div class="field-row">
+          <label for="bodyweight">Body weight</label>
+          <span class="val-readout"><span id="bwVal">180</span> lb</span>
+        </div>
+        <input type="number" id="bodyweight" min="80" max="350" value="180">
+      </div>
+
+      <div class="field">
+        <div class="field-row">
+          <label for="loadweight">Load carried</label>
+          <span class="val-readout"><span id="lwVal">35</span> lb</span>
+        </div>
+        <input type="number" id="loadweight" min="0" max="200" value="35">
+      </div>
+
+      <div class="field">
+        <div class="field-row">
+          <label for="pace">Pace</label>
+          <span class="val-readout"><span id="paceVal">17:00</span> /mi</span>
+        </div>
+        <input type="range" id="pace" min="10" max="30" step="0.25" value="17">
+      </div>
+
+      <div class="field">
+        <div class="field-row">
+          <label for="grade">Grade</label>
+          <span class="val-readout"><span id="gradeVal">0</span>%</span>
+        </div>
+        <input type="range" id="grade" min="-15" max="25" step="1" value="0">
+
+        <div class="grade-from">
+          <div class="grade-from-head">or calculate from a route</div>
+          <div class="grade-from-row">
+            <div>
+              <label class="mini-label" for="elevGain">Elevation gain</label>
+              <input type="number" id="elevGain" min="0" step="1" placeholder="ft">
+            </div>
+            <div>
+              <label class="mini-label" for="gradeDist">Over distance</label>
+              <input type="number" id="gradeDist" min="0" step="0.01" placeholder="mi">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="field-row">
+          <label for="terrain">Terrain</label>
+        </div>
+        <select id="terrain">
+          <option value="1.0">Pavement / treadmill</option>
+          <option value="1.1">Dirt road / trail</option>
+          <option value="1.2" selected>Light brush / gravel</option>
+          <option value="1.3">Ploughed field</option>
+          <option value="1.5">Heavy brush</option>
+          <option value="1.6">Hard-packed snow</option>
+          <option value="1.8">Mud / swampy bog</option>
+          <option value="2.1">Loose sand</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <div class="field-row">
+          <label for="distance">Distance</label>
+          <span class="val-readout"><span id="distVal">3.0</span> mi</span>
+        </div>
+        <input type="range" id="distance" min="0.5" max="26.2" step="0.5" value="3">
+      </div>
+
+      <div class="checkbox-row">
+        <input type="checkbox" id="modernAdj" checked>
+        <div class="note">
+          Apply modern correction. Scales up the estimate with your load-to-bodyweight ratio, in line with more recent research.
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Output</h2>
+
+      <div class="readout-main">
+        <div class="big" id="kcalHour">--</div>
+        <div class="unit">kcal / hour</div>
+      </div>
+
+      <div class="stat-row">
+        <div class="stat">
+          <div class="label">Total burn</div>
+          <div class="num" id="kcalTotal">--</div>
+          <div class="sub" id="timeSub">-- min ruck</div>
+        </div>
+        <div class="stat">
+          <div class="label">Vs. unweighted walk</div>
+          <div class="num" id="ratioVal">--</div>
+          <div class="sub">same pace, no load</div>
+        </div>
+      </div>
+
+      <div class="load-meter">
+        <div class="lm-head">
+          <span>Load / bodyweight</span>
+          <span id="lmPct">--%</span>
+        </div>
+        <div class="lm-track">
+          <div class="lm-fill" id="lmFill" style="width:0%"></div>
+          <div class="lm-marker" style="left:33.3%"></div>
+        </div>
+        <div class="lm-foot">
+          <span>0%</span>
+          <span>33% (recommended max)</span>
+          <span>50%</span>
+        </div>
+        <div class="lm-verdict" id="lmVerdict">--</div>
+      </div>
+    </div>
+
+  </div>
+
+  <footer>
+    Built on the <strong>Pandolf equation</strong> (US Army, 1977), the standard model for estimating the metabolic
+    cost of load carriage: <em>M = 1.5W + 2(W+L)(L/W)&sup2; + &eta;(W+L)(1.5V&sup2; + 0.35VG)</em>, where W is body
+    weight, L is load, V is speed, G is grade, and &eta; is a terrain factor. Downhill grades are bounded at roughly 70% of flat-ground.
+    <br><br>
+    Nothing is sent anywhere or shared.
+  </footer>
+
+</div>
+
+<script>
+(function(){
+  const $ = id => document.getElementById(id);
+
+  const bodyweight = $('bodyweight');
+  const loadweight = $('loadweight');
+  const pace = $('pace');
+  const grade = $('grade');
+  const terrain = $('terrain');
+  const distance = $('distance');
+  const modernAdj = $('modernAdj');
+  const elevGain = $('elevGain');
+  const gradeDist = $('gradeDist');
+
+  grade.addEventListener('input', () => {
+    elevGain.value = '';
+    gradeDist.value = '';
+    calc();
+  });
+
+  function gradeFromRoute(){
+    const gain = parseFloat(elevGain.value);
+    const dist = parseFloat(gradeDist.value);
+    if (isNaN(gain) || isNaN(dist) || dist <= 0) return;
+    const distFt = dist * 5280;
+    const pct = (gain / distFt) * 100;
+    const clamped = Math.max(-15, Math.min(25, pct));
+    grade.value = Math.round(clamped * 10) / 10;
+    calc();
+  }
+
+  [elevGain, gradeDist].forEach(el => {
+    el.addEventListener('input', gradeFromRoute);
+  });
+
+  const STORAGE_KEY = 'ruckCalcInputs_v1';
+  const persistedFields = [bodyweight, loadweight, pace, grade, terrain, distance, modernAdj, elevGain, gradeDist];
+
+  function loadSaved(){
+    try{
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      const saved = JSON.parse(raw);
+      persistedFields.forEach(el => {
+        if (saved[el.id] === undefined) return;
+        if (el.type === 'checkbox'){
+          el.checked = saved[el.id];
+        } else {
+          el.value = saved[el.id];
+        }
+      });
+    } catch(e){}
+  }
+
+  function saveInputs(){
+    try{
+      const data = {};
+      persistedFields.forEach(el => {
+        data[el.id] = el.type === 'checkbox' ? el.checked : el.value;
+      });
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    } catch(e){}
+  }
+
+  loadSaved();
+
+  function paceToTime(p){
+    const min = Math.floor(p);
+    const sec = Math.round((p - min) * 60);
+    return min + ':' + String(sec).padStart(2,'0');
+  }
+
+  function calc(){
+    const W_lb = parseFloat(bodyweight.value);
+    const L_lb = parseFloat(loadweight.value);
+    const paceMin = parseFloat(pace.value);
+    const G = parseFloat(grade.value);
+    const eta = parseFloat(terrain.value);
+    const dist = parseFloat(distance.value);
+
+    $('bwVal').textContent = W_lb.toFixed(0);
+    $('lwVal').textContent = L_lb.toFixed(0);
+    $('paceVal').textContent = paceToTime(paceMin);
+    const gradeDisplay = Number.isInteger(G) ? G : G.toFixed(1);
+    $('gradeVal').textContent = (G > 0 ? '+' : '') + gradeDisplay;
+    $('distVal').textContent = dist.toFixed(1);
+
+    if (W_lb <= 0){
+      $('kcalHour').textContent = '--';
+      return;
+    }
+
+    const W = W_lb * 0.453592;
+    const L = L_lb * 0.453592;
+    const mph = 60 / paceMin;
+    const V = mph * 0.44704;
+
+    function calculateWatts(Wk, Lk, Vms, Gp, etaFactor){
+      const term1 = 1.5 * Wk;
+      const term2 = 2.0 * (Wk + Lk) * Math.pow(Lk / Wk, 2);
+
+      let term3;
+      if (Gp >= 0){
+        term3 = etaFactor * (Wk + Lk) * (1.5 * Vms * Vms + 0.35 * Vms * Gp);
+      } else {
+      
+        const flatMovement = etaFactor * (Wk + Lk) * (1.5 * Vms * Vms);
+        const downhillModifier = Math.max(0.7, 1 + (Gp * 0.015));
+        term3 = flatMovement * downhillModifier;
+      }
+
+      let loadCarriageCost = term2 + term3;
+
+      if (modernAdj.checked && Wk > 0){
+        const ratio = Lk / Wk;
+        loadCarriageCost *= (1 + 0.81 * ratio);
+      }
+
+      return term1 + loadCarriageCost;
+    }
+
+    const M = calculateWatts(W, L, V, G, eta);
+    const M0 = calculateWatts(W, 0, V, G, eta);
+
+    const kcalPerHour = M * 0.8604;
+    const kcalPerHour0 = M0 * 0.8604;
+
+    const timeHours = dist / mph;
+    const totalKcal = kcalPerHour * timeHours;
+
+    $('kcalHour').textContent = Math.round(kcalPerHour).toLocaleString();
+    $('kcalTotal').textContent = Math.round(totalKcal).toLocaleString();
+
+    const totalMin = timeHours * 60;
+    const hrs = Math.floor(totalMin / 60);
+    const mins = Math.round(totalMin % 60);
+    $('timeSub').textContent = (hrs > 0 ? hrs + ' hr ' : '') + mins + ' min ruck';
+
+    const ratioOut = kcalPerHour0 > 0 ? kcalPerHour / kcalPerHour0 : 1;
+    $('ratioVal').textContent = ratioOut.toFixed(1) + 'x';
+
+    const pct = (L_lb / W_lb) * 100;
+    const pctClamped = Math.min(pct, 60);
+    $('lmPct').textContent = pct.toFixed(0) + '%';
+    $('lmFill').style.width = (pctClamped / 60 * 100) + '%';
+
+    let verdict = '';
+    if (pct < 12){
+      verdict = 'Light load. Good for beginners, recovery days, or building pace.';
+    } else if (pct <= 33){
+      verdict = 'Solid working load, within the commonly recommended range (up to ~1/3 bodyweight).';
+    } else if (pct <= 45){
+      verdict = 'Heavy load, above the typical recommended max. Fine occasionally if conditioned for it.';
+    } else {
+      verdict = 'Very heavy load relative to bodyweight. Increases injury risk, make sure it is intentional.';
+    }
+    $('lmVerdict').textContent = verdict;
+    saveInputs();
+  }
+
+  [bodyweight, loadweight, pace, grade, terrain, distance, modernAdj].forEach(el => {
+    el.addEventListener('input', calc);
+    el.addEventListener('change', calc);
+  });
+
+  calc();
+})();
+</script>
+</body>
+</html>
